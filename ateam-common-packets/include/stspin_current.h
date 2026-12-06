@@ -228,11 +228,16 @@ typedef struct CcmMotionTelemetry {
 } CcmMotionTelemetry;
 assert_size(CcmMotionTelemetry, 76);
 
+// CcmResponse::timestamp counts motor PWM periods: 40 kHz, so 25 us per count.
+// Multiply a timestamp difference by this to get microseconds.
+#define CCM_RESP_TIMESTAMP_US_PER_COUNT 25U
+
 typedef struct CcmResponse {
     CcmResponseType type;
     uint8_t seq_num;
     uint8_t _reserved[2];
-    
+
+    // in CCM_RESP_TIMESTAMP_US_PER_COUNT (25 us) ticks (pwm frequency)
     uint32_t timestamp;
     union CcmResponseData {
         CcmParameterPacket params;
