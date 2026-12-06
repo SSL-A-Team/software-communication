@@ -140,6 +140,36 @@ assert_size(CcmCurrentTelemetry, 48);
 // center-aligned PWM: 48e6 / 40e3 / 2 = 600.
 #define CCM_CS_DUTY_ARR_FULL_SCALE 600U
 
+// Main loop profiling, carried one value per telemetry frame in
+// CcmCurrentSenseTelemetry::prof_slot / prof_value. The motor steps through the
+// slots in order, one per 1 ms pass, so each slot is refreshed every
+// CCM_PROF_NUM_SLOTS ms. Durations are SysTick cycles (CCM_PROF_CYCLES_PER_US
+// per us), the worst case since that slot was last sent, saturating at 0xFFFF.
+// Durations are wall time, so main loop stages include interrupt preemption.
+typedef enum CcmProfSlot {
+    // 1 ms ticks that elapsed while a main loop pass was still running,
+    // cumulative since boot, wrapping. 0 growth = no overruns.
+    CCM_PROF_OVERRUN_TICKS = 0,
+    // whole pass, from the 1 ms tick to the start of the wait for the next one
+    CCM_PROF_LOOP_BUSY = 1,
+    // read_packets()
+    CCM_PROF_STAGE_READ = 2,
+    // velocity estimate, control mode switch, I2T
+    CCM_PROF_STAGE_CONTROL = 3,
+    // response and current sense telemetry build, error update
+    CCM_PROF_STAGE_TELEM = 4,
+    // send_packets(), including any wait for the previous UART transmit
+    CCM_PROF_STAGE_SEND = 5,
+    // longest single current loop (ADC DMA) interrupt
+    CCM_PROF_IRQ_MAX = 6,
+    // most current loop interrupt time inside one 1 ms tick
+    CCM_PROF_IRQ_PER_MS = 7,
+    CCM_PROF_NUM_SLOTS = 8,
+} __attribute__((packed)) CcmProfSlot;
+assert_size(CcmProfSlot, 1);
+
+#define CCM_PROF_CYCLES_PER_US 48U
+
 // Current sense investigation instrumentation.
 //
 // This deliberately lives outside CcmTelemetry. CcmTelemetry is embedded five
@@ -182,8 +212,11 @@ typedef struct CcmCurrentSenseTelemetry {
     uint16_t duty_arr;
 
     uint8_t cs_flags;
-    uint8_t _reserved;
-    uint16_t _reserved_2;
+
+    // Main loop profiling, multiplexed: each frame carries one CcmProfSlot
+    // and its value. See CcmProfSlot.
+    uint8_t prof_slot;
+    uint16_t prof_value;
 } CcmCurrentSenseTelemetry;
 assert_size(CcmCurrentSenseTelemetry, 16);
 
