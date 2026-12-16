@@ -21,9 +21,9 @@ typedef struct ExtendedTelemetry {
     // 60 bytes each
 
     BodyControlExtendedTelemetry body_control_telemetry;
-    // 196 bytes
+    // 212 bytes
 
     KickerTelemetry kicker_status;
     // 76 bytes
 } ExtendedTelemetry;
-assert_size(ExtendedTelemetry, 8 + 28 + 4*60 + 196 + 76);
+assert_size(ExtendedTelemetry, 8 + 28 + 4*60 + 212 + 76);
