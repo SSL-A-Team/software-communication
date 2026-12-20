@@ -173,10 +173,10 @@ assert_size(CcmProfSlot, 1);
 // Current sense investigation instrumentation.
 //
 // This deliberately lives outside CcmTelemetry. CcmTelemetry is embedded five
-// times in RadioPacket (four wheels plus the kicker's dribbler), which is within
-// 12 bytes of the 576 byte radio packet buffer limit, so it cannot grow. These
-// fields ride the motor UART only and stop at the control board, which is where
-// the comparison is done.
+// times in RadioPacket (four wheels plus the kicker's dribbler), so growing it
+// costs five times over. Instead the motors send this block alongside
+// CcmTelemetry over the motor UART, and the control board forwards the four
+// wheels' copies in ExtendedTelemetry::wheel_current_sense.
 typedef struct CcmCurrentSenseTelemetry {
     // Four concurrent estimates of the same physical quantity, all in mA.
     // See CURRENT_SENSING_INVESTIGATION.md.

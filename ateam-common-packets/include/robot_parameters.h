@@ -203,6 +203,35 @@ typedef enum ParameterName : uint8_t {
     ///             64 ANTI_JITTER   anti-jitter scaling of the feedback and feed-forward
     ///            128 SLOPE_LIMIT   feed-forward wheel current slope limit
     DEBUG_CONTROL_STAGE_BYPASS_BIT_MASK = 28,
+
+    // 29-31 reserved for the FF calibration excitation parameters.
+
+    // Bench parameters, implemented only by bench test images. The control image answers them with
+    // PCC_NACK_INVALID_NAME. Wheel order is FL, BL, BR, FR; wheel mask bit 0 is FL, bit 3 is FR.
+
+    /// Bench wheel torque command.
+    /// [WHEEL_MASK_BITS, MODE_ENUM, ARM_BOOL, SETPOINT_FL, SETPOINT_BL, SETPOINT_BR, SETPOINT_FR]
+    ///   WHEEL_MASK_BITS: wheels under test, sent as an integer-valued f32 in [0, 15]
+    ///   MODE_ENUM:       BenchMode (0 off, 1 current, 2 voltage open loop), integer-valued f32
+    ///   ARM_BOOL:        nonzero arms the wheels in the mask, 0 disarms all wheels
+    ///   SETPOINT_*:      per-wheel setpoint, mA in current mode, mV in voltage open loop mode. When a profile runs,
+    ///                    this is its amplitude. Clamped to the image's setpoint ceiling
+    BENCH_WHEEL_TORQUE = 32,
+    /// Bench setpoint profile, run on the board at 1 kHz. [PROFILE_ENUM, PERIOD_MS, CYCLES_COUNT, TIMEOUT_MS]
+    ///   PROFILE_ENUM: BenchProfile (0 hold, 1 step train, 2 square, 3 ramp), integer-valued f32
+    ///   PERIOD_MS:    profile period
+    ///   CYCLES_COUNT: profile periods to run before returning to 0; 0 runs until disarmed or timed out
+    ///   TIMEOUT_MS:   armed time after which the image disarms all wheels
+    BENCH_WHEEL_PROFILE = 33,
+    /// Motor controller current PI gains. The board converts the values to the motor's fixed point and forwards a
+    /// motor parameter write; a read returns the motor's values.
+    /// [MOTOR_INDEX, KP_RATIO, KI_RATIO, ERR_ILIM_COUNT, ANTIJITTER_COUNT]
+    ///   MOTOR_INDEX:      wheel index, 0 FL, 1 BL, 2 BR, 3 FR, integer-valued f32
+    ///   KP_RATIO:         proportional gain, sent to the motor as S07F10
+    ///   KI_RATIO:         integral gain per PWM period, sent to the motor as S05F13
+    ///   ERR_ILIM_COUNT:   integrator clamp, symmetric, S12F0
+    ///   ANTIJITTER_COUNT: error below which the loop output scales linearly to 0, S12F0; 0 disables
+    MOTOR_CURRENT_PI = 34,
 } ParameterName;
 assert_size(ParameterName, 1);
 
