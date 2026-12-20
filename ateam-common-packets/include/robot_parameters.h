@@ -8,6 +8,13 @@ typedef enum ParameterCommandCode : uint8_t {
     PCC_ACK = 2,
     PCC_NACK_INVALID_NAME = 3,
     PCC_NACK_INVALID_TYPE_FOR_NAME = 4,
+    // a value is out of range, or a downstream device did not take it
+    PCC_NACK_INVALID_VALUE = 5,
+    // not accepted in the current state (for example, motors not off, or the
+    // previous request still in progress)
+    PCC_NACK_NOT_ALLOWED = 6,
+    // a downstream device did not answer in time
+    PCC_NACK_NO_RESPONSE = 7,
 } ParameterCommandCode;
 assert_size(ParameterCommandCode, 1);
 
@@ -223,14 +230,20 @@ typedef enum ParameterName : uint8_t {
     ///   CYCLES_COUNT: profile periods to run before returning to 0; 0 runs until disarmed or timed out
     ///   TIMEOUT_MS:   armed time after which the image disarms all wheels
     BENCH_WHEEL_PROFILE = 33,
-    /// Motor controller current PI gains. The board converts the values to the motor's fixed point and forwards a
-    /// motor parameter write; a read returns the motor's values.
-    /// [MOTOR_INDEX, KP_RATIO, KI_RATIO, ERR_ILIM_COUNT, ANTIJITTER_COUNT]
-    ///   MOTOR_INDEX:      wheel index, 0 FL, 1 BL, 2 BR, 3 FR, integer-valued f32
-    ///   KP_RATIO:         proportional gain, sent to the motor as S07F10
-    ///   KI_RATIO:         integral gain per PWM period, sent to the motor as S05F13
-    ///   ERR_ILIM_COUNT:   integrator clamp, symmetric, S12F0
-    ///   ANTIJITTER_COUNT: error below which the loop output scales linearly to 0, S12F0; 0 disables
+    /// Motor controller current PI constants, as raw fixed point (integer-valued f32). The host converts from
+    /// physical units; the board range checks and forwards them to the motor; a read returns the motor's values.
+    /// Writes are accepted only with the bench mode off and disarmed, and the motor accepts them only with its
+    /// output off. A write resets the PI state. The response carries the values the motor reports after the
+    /// write; PCC_NACK_INVALID_VALUE means it did not take them.
+    /// [MOTOR_INDEX, KP_S07F10, KI_S05F13, ILIM_S12F0, ANTIJITTER_S12F0]
+    ///   MOTOR_INDEX:      wheel index, 0 FL, 1 BL, 2 BR, 3 FR
+    ///   KP_S07F10:        proportional gain, [0, 2048]. 1 current count is 9000/4096 mA and 1 output count is
+    ///                     25200/4096 mV, so Kp = KP_S07F10 / 1024 * 2.8 V/A
+    ///   KI_S05F13:        integral gain per 40 kHz current loop sample, [0, 2048]. Ki = KI_S05F13 / 8192 * 40000 * 2.8
+    ///                     V/(A s)
+    ///   ILIM_S12F0:       integrator clamp in output counts, applied symmetrically, [0, 4095] (4095 is 25.2 V)
+    ///   ANTIJITTER_S12F0: current error in current counts below which the output scales linearly to 0, [0, 455]
+    ///                     (455 is 1 A); 0 disables
     MOTOR_CURRENT_PI = 34,
 } ParameterName;
 assert_size(ParameterName, 1);
