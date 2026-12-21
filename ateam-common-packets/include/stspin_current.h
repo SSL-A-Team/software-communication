@@ -17,6 +17,14 @@ typedef enum CcmParameter {
     CCM_PARAM_VEL_CONTROLLER_GAIN_I = 5,  // mA / rad
     CCM_PARAM_VEL_CONTROLLER_ANTIJITTER = 6,  // rad/s
     CCM_PARAM_MOTION_CURRENT_LIMIT = 7,
+    // Profiling only, never set by a match image. val_i32: 0 off, or the hall
+    // code 1..6 whose commutation step to hold regardless of rotor position.
+    // The rotor aligns to that step and stays, so current control runs with no
+    // back EMF. Current is capped at CCM_COMMUTATION_LOCK_MAX_CURRENT_MA while
+    // locked. Written only with the motor off; any fault or command timeout
+    // clears it. The reply carries the value in effect. Reported in
+    // CCM_CS_FLAG_COMMUTATION_LOCK.
+    CCM_PARAM_COMMUTATION_LOCK = 8,
     CCM_PARAM_FIRMWARE_IMAGE_HASH = 100,
 } __attribute__((packed)) CcmParameter;
 assert_size(CcmParameter, 1);
@@ -134,6 +142,15 @@ assert_size(CcmCurrentTelemetry, 48);
 #define CCM_CS_FLAG_VEL_EST_VALID   (1U << 3)
 // The model observer produced a usable value (motor output enabled).
 #define CCM_CS_FLAG_MODEL_VALID     (1U << 4)
+// Commutation lock (CCM_PARAM_COMMUTATION_LOCK) is set: the motor holds one
+// commutation step and ignores the halls. Profiling only; set in a match it is
+// a bug.
+#define CCM_CS_FLAG_COMMUTATION_LOCK (1U << 5)
+
+// Current cap while commutation is locked: one third of the DF45's 2.4 A
+// continuous rating. A locked step heats two phases continuously, 1.5x the
+// per-phase heating of rotating 6-step at the same current.
+#define CCM_COMMUTATION_LOCK_MAX_CURRENT_MA 800
 
 // Denominator for CcmCurrentSenseTelemetry::duty_arr. This is the motor controller's
 // TIM1 ARR reload value, which is fixed by the 48 MHz sysclk and 40 kHz

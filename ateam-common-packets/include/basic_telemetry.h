@@ -55,7 +55,10 @@ typedef struct BasicTelemetry {
     uint32_t chipper_available : 1;
     uint32_t kicker_available : 1;
     uint32_t controller_reset : 1;
-    uint32_t _reserved : 5;
+    // a wheel motor reports commutation lock (CCM_CS_FLAG_COMMUTATION_LOCK), a
+    // profiling-only mode: set during a match it is a bug
+    uint32_t motor_commutation_lock : 1;
+    uint32_t _reserved : 4;
     // 4 bytes
 
     uint16_t battery_percent;

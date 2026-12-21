@@ -28,6 +28,8 @@ assert_size(BenchProfile, 1);
 #define BENCH_STATE_PROFILE_RUNNING    (1U << 1)
 #define BENCH_STATE_TIMED_OUT          (1U << 2)
 #define BENCH_STATE_DISARMED_ON_ERROR  (1U << 3)
+// a wheel under test has commutation locked (BENCH_COMMUTATION_LOCK)
+#define BENCH_STATE_COMMUTATION_LOCK   (1U << 4)
 
 typedef struct BenchTelemetry {
     // equals the ExtendedTelemetry timestamp this packet pairs with

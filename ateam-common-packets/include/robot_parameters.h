@@ -245,6 +245,14 @@ typedef enum ParameterName : uint8_t {
     ///   ANTIJITTER_S12F0: current error in current counts below which the output scales linearly to 0, [0, 455]
     ///                     (455 is 1 A); 0 disables
     MOTOR_CURRENT_PI = 34,
+    /// Bench only. Holds one wheel's commutation at one step (CCM_PARAM_COMMUTATION_LOCK), so the rotor aligns
+    /// and stays and current control runs with no back EMF. Write only with the bench off (BENCH_MODE_OFF,
+    /// disarmed). While locked the bench caps that wheel at CCM_COMMUTATION_LOCK_MAX_CURRENT_MA and an arm at
+    /// 10 s. The response carries the value the motor reports.
+    /// [MOTOR_INDEX, HALL_CODE]
+    ///   MOTOR_INDEX: wheel index, 0 FL, 1 BL, 2 BR, 3 FR
+    ///   HALL_CODE:   0 unlocks; 1..6 is the hall code whose commutation step is held
+    BENCH_COMMUTATION_LOCK = 35,
 } ParameterName;
 assert_size(ParameterName, 1);
 
