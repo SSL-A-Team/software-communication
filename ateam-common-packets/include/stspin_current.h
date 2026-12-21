@@ -25,6 +25,14 @@ typedef enum CcmParameter {
     // clears it. The reply carries the value in effect. Reported in
     // CCM_CS_FLAG_COMMUTATION_LOCK.
     CCM_PARAM_COMMUTATION_LOCK = 8,
+    // val_i32: length of the current loop's moving average, in 40 kHz
+    // samples. A power of two from CCM_CURRENT_FILTER_LEN_MIN to
+    // CCM_CURRENT_FILTER_LEN_MAX; delay is (N - 1) / 2 samples. Written only
+    // with the motor off; a change empties the filter and resets the current
+    // PI state. Not stored: a reset restores CCM_CURRENT_FILTER_LEN_DEFAULT.
+    // The current PI gains are tuned for one length, so set them together. The
+    // reply carries the value in effect.
+    CCM_PARAM_CURRENT_FILTER_LEN = 9,
     CCM_PARAM_FIRMWARE_IMAGE_HASH = 100,
 } __attribute__((packed)) CcmParameter;
 assert_size(CcmParameter, 1);
@@ -151,6 +159,11 @@ assert_size(CcmCurrentTelemetry, 48);
 // continuous rating. A locked step heats two phases continuously, 1.5x the
 // per-phase heating of rotating 6-step at the same current.
 #define CCM_COMMUTATION_LOCK_MAX_CURRENT_MA 800
+
+// CCM_PARAM_CURRENT_FILTER_LEN bounds, in 40 kHz samples (powers of two)
+#define CCM_CURRENT_FILTER_LEN_MIN 2
+#define CCM_CURRENT_FILTER_LEN_MAX 32
+#define CCM_CURRENT_FILTER_LEN_DEFAULT 32
 
 // Denominator for CcmCurrentSenseTelemetry::duty_arr. This is the motor controller's
 // TIM1 ARR reload value, which is fixed by the 48 MHz sysclk and 40 kHz

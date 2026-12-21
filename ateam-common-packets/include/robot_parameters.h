@@ -235,7 +235,7 @@ typedef enum ParameterName : uint8_t {
     /// Writes are accepted only with the bench mode off and disarmed, and the motor accepts them only with its
     /// output off. A write resets the PI state. The response carries the values the motor reports after the
     /// write; PCC_NACK_INVALID_VALUE means it did not take them.
-    /// [MOTOR_INDEX, KP_S07F10, KI_S05F13, ILIM_S12F0, ANTIJITTER_S12F0]
+    /// [MOTOR_INDEX, KP_S07F10, KI_S05F13, ILIM_S12F0, ANTIJITTER_S12F0, FILTER_LEN], VEC6_F32
     ///   MOTOR_INDEX:      wheel index, 0 FL, 1 BL, 2 BR, 3 FR
     ///   KP_S07F10:        proportional gain, [0, 2048]. 1 current count is 9000/4096 mA and 1 output count is
     ///                     25200/4096 mV, so Kp = KP_S07F10 / 1024 * 2.8 V/A
@@ -244,6 +244,9 @@ typedef enum ParameterName : uint8_t {
     ///   ILIM_S12F0:       integrator clamp in output counts, applied symmetrically, [0, 4095] (4095 is 25.2 V)
     ///   ANTIJITTER_S12F0: current error in current counts below which the output scales linearly to 0, [0, 455]
     ///                     (455 is 1 A); 0 disables
+    ///   FILTER_LEN:       current moving average length in 40 kHz samples (CCM_PARAM_CURRENT_FILTER_LEN), a power
+    ///                     of two in [CCM_CURRENT_FILTER_LEN_MIN, CCM_CURRENT_FILTER_LEN_MAX]. Delay is
+    ///                     (FILTER_LEN - 1) / 2 samples; the gains are tuned for one length, so they travel together
     MOTOR_CURRENT_PI = 34,
     /// Bench only. Holds one wheel's commutation at one step (CCM_PARAM_COMMUTATION_LOCK), so the rotor aligns
     /// and stays and current control runs with no back EMF. Write only with the bench off (BENCH_MODE_OFF,
