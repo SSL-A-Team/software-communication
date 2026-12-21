@@ -20,10 +20,16 @@ typedef struct ExtendedTelemetry {
     CcmTelemetry front_right_motor;
     // 60 bytes each
 
+    // Current-sense estimates for the four wheels, in the same order as the
+    // CcmTelemetry above (FL, BL, BR, FR). Kept out of CcmTelemetry so that
+    // CcmTelemetry and the kicker's dribbler entry stay unchanged.
+    CcmCurrentSenseTelemetry wheel_current_sense[4];
+    // 16 bytes each
+
     BodyControlExtendedTelemetry body_control_telemetry;
     // 196 bytes
 
     KickerTelemetry kicker_status;
     // 76 bytes
 } ExtendedTelemetry;
-assert_size(ExtendedTelemetry, 8 + 28 + 4*60 + 196 + 76);
+assert_size(ExtendedTelemetry, 8 + 28 + 4*60 + 4*16 + 196 + 76);
